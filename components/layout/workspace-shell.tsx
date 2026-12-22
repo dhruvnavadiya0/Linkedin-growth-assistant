@@ -2,14 +2,12 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
   Briefcase,
   FileText,
   LayoutDashboard,
-  LogOut,
   Menu,
   MessageSquarePlus,
   PenTool,
@@ -22,7 +20,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 interface WorkspaceShellProps {
-  userEmail: string | null;
   workspaceName: string;
   activeProfileName: string | null;
   children: React.ReactNode;
@@ -40,21 +37,12 @@ const NAV_ITEMS = [
 ];
 
 export function WorkspaceShell({
-  userEmail,
   workspaceName,
   activeProfileName,
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
-  }
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 px-3 py-4">
@@ -128,30 +116,14 @@ export function WorkspaceShell({
         <Badge variant="teal" className="w-full justify-center py-1 text-[11px]">
           Manual LinkedIn Workflow
         </Badge>
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="truncate text-xs text-slate-500" title={userEmail ?? undefined}>
-            {userEmail ?? 'Authenticated'}
-          </span>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-            title="Sign out"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign out</span>
-          </button>
-        </div>
       </div>
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0">{sidebarContent}</aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -162,7 +134,6 @@ export function WorkspaceShell({
         </div>
       )}
 
-      {/* Main area */}
       <div className="flex flex-1 flex-col min-w-0">
         <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
           <button

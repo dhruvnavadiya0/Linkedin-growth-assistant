@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/utils';
 import { WorkspaceShell } from '@/components/layout/workspace-shell';
@@ -26,41 +25,42 @@ export default async function WorkspaceLayout({
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect('/login');
-  }
-
-  let { data: memberships } = await supabase
-    .from('workspace_members')
-    .select('workspace_id, workspaces(name)')
-    .eq('user_id', user.id)
+  let { data: workspaces, error: wsError } = await supabase
+    .from('workspaces')
+    .select('id, name')
     .order('created_at', { ascending: true })
     .limit(1);
 
-  if (!memberships || memberships.length === 0) {
-    await supabase.rpc('create_workspace_with_owner', {
-      p_name: 'My Prospect Studio',
-      p_timezone: 'Asia/Kolkata',
-    });
-
-    const refreshed = await supabase
-      .from('workspace_members')
-      .select('workspace_id, workspaces(name)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true })
-      .limit(1);
-    memberships = refreshed.data;
+  if (wsError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="max-w-lg rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900 space-y-2">
+          <h2 className="font-semibold">Database setup or permission error</h2>
+          <p className="font-mono text-xs">{wsError.message} ({wsError.code})</p>
+          <p className="text-xs text-rose-800">
+            Make sure you ran <code>supabase/migrations/202612220001_initial_schema.sql</code>,{' '}
+            <code>202612220002_rpc_and_transitions.sql</code>,{' '}
+            <code>202612220003_no_login_mode.sql</code>, and <code>supabase/seed.sql</code> in your Supabase SQL Editor.
+          </p>
+        </div>
+      </div>
+    );
   }
 
-  const activeMembership = memberships?.[0];
-  const workspaceId = activeMembership?.workspace_id;
-  const workspaceName =
-    (activeMembership?.workspaces as { name?: string } | null)?.name ??
-    'Prospect Studio';
+  let activeWorkspace = workspaces?.[0];
+
+  if (!activeWorkspace) {
+    const { data: created } = await supabase
+      .from('workspaces')
+      .insert({ name: 'BrightBridge Automation', timezone: 'Asia/Kolkata' })
+      .select('id, name')
+      .single();
+    activeWorkspace = created ?? undefined;
+  }
+
+  const workspaceId = activeWorkspace?.id;
+  const workspaceName = activeWorkspace?.name ?? 'Prospect Studio';
 
   let activeProfileName: string | null = null;
   if (workspaceId) {
@@ -75,7 +75,6 @@ export default async function WorkspaceLayout({
 
   return (
     <WorkspaceShell
-      userEmail={user.email ?? null}
       workspaceName={workspaceName}
       activeProfileName={activeProfileName}
     >

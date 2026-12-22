@@ -376,7 +376,7 @@ export type Database = {
           id: string;
           workspace_id: string;
           prospect_id: string;
-          actor_user_id: string;
+          actor_user_id: string | null;
           event_type: ProspectEventType;
           previous_status: ProspectStatus | null;
           next_status: ProspectStatus | null;
@@ -388,7 +388,7 @@ export type Database = {
           id?: string;
           workspace_id: string;
           prospect_id: string;
-          actor_user_id: string;
+          actor_user_id?: string | null;
           event_type: ProspectEventType;
           previous_status?: ProspectStatus | null;
           next_status?: ProspectStatus | null;
