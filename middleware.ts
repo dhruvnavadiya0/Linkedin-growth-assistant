@@ -55,10 +55,27 @@ export async function middleware(request: NextRequest) {
   );
 
   if (isProtected && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = '/login';
-    loginUrl.searchParams.set('next', pathname);
-    return NextResponse.redirect(loginUrl);
+    const demoEmail = process.env.DEMO_USER_EMAIL || 'demo@brightbridge.example';
+    const demoPassword = process.env.DEMO_USER_PASSWORD || 'DemoPass123!';
+
+    const { data: signInData, error: signInError } =
+      await supabase.auth.signInWithPassword({
+        email: demoEmail,
+        password: demoPassword,
+      });
+
+    if (signInError || !signInData.user) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/login';
+      loginUrl.searchParams.set('next', pathname);
+      loginUrl.searchParams.set(
+        'error',
+        signInError?.message || 'Auto sign-in failed. Please sign in or run supabase/seed.sql.'
+      );
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return response;
   }
 
   if (pathname === '/login' && user) {
