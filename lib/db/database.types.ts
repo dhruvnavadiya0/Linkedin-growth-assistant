@@ -29,7 +29,10 @@ export type ProspectEventType =
   | 'note_added'
   | 'follow_up_logged';
 
-export interface Database {
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '12';
+  };
   public: {
     Tables: {
       workspaces: {
@@ -54,6 +57,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       workspace_members: {
         Row: {
@@ -80,6 +84,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       business_profiles: {
         Row: {
@@ -121,6 +126,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       audience_strategies: {
         Row: {
@@ -153,6 +159,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       audience_segments: {
         Row: {
@@ -203,6 +210,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       content_ideas: {
         Row: {
@@ -241,6 +249,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       prospects: {
         Row: {
@@ -297,6 +306,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       drafts: {
         Row: {
@@ -359,6 +369,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       prospect_events: {
         Row: {
@@ -385,7 +396,8 @@ export interface Database {
           note?: string | null;
           created_at?: string;
         };
-        Update: never;
+        Update: Record<string, never>;
+        Relationships: [];
       };
       follow_up_tasks: {
         Row: {
@@ -418,12 +430,20 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
     };
+    Views: Record<string, never>;
     Functions: {
       create_workspace_with_owner: {
         Args: { p_name: string; p_timezone?: string };
-        Returns: Database['public']['Tables']['workspaces']['Row'];
+        Returns: {
+          id: string;
+          name: string;
+          timezone: string;
+          created_at: string;
+          updated_at: string;
+        };
       };
       update_draft_body: {
         Args: {
@@ -432,15 +452,72 @@ export interface Database {
           p_title: string | null;
           p_body: string;
         };
-        Returns: Database['public']['Tables']['drafts']['Row'];
+        Returns: {
+          id: string;
+          workspace_id: string;
+          business_profile_id: string;
+          content_idea_id: string | null;
+          prospect_id: string | null;
+          kind: DraftKind;
+          title: string | null;
+          body: string;
+          revision: number;
+          status: DraftStatus;
+          approved_revision: number | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          provider: DraftProvider;
+          model: string;
+          source_snapshot: Json;
+          created_at: string;
+          updated_at: string;
+        };
       };
       approve_draft: {
         Args: { p_draft_id: string; p_expected_revision: number };
-        Returns: Database['public']['Tables']['drafts']['Row'];
+        Returns: {
+          id: string;
+          workspace_id: string;
+          business_profile_id: string;
+          content_idea_id: string | null;
+          prospect_id: string | null;
+          kind: DraftKind;
+          title: string | null;
+          body: string;
+          revision: number;
+          status: DraftStatus;
+          approved_revision: number | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          provider: DraftProvider;
+          model: string;
+          source_snapshot: Json;
+          created_at: string;
+          updated_at: string;
+        };
       };
       reject_draft: {
         Args: { p_draft_id: string; p_expected_revision: number };
-        Returns: Database['public']['Tables']['drafts']['Row'];
+        Returns: {
+          id: string;
+          workspace_id: string;
+          business_profile_id: string;
+          content_idea_id: string | null;
+          prospect_id: string | null;
+          kind: DraftKind;
+          title: string | null;
+          body: string;
+          revision: number;
+          status: DraftStatus;
+          approved_revision: number | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          provider: DraftProvider;
+          model: string;
+          source_snapshot: Json;
+          created_at: string;
+          updated_at: string;
+        };
       };
       transition_prospect_status: {
         Args: {
@@ -450,8 +527,27 @@ export interface Database {
           p_occurred_at?: string;
           p_is_correction?: boolean;
         };
-        Returns: Database['public']['Tables']['prospects']['Row'];
+        Returns: {
+          id: string;
+          workspace_id: string;
+          business_profile_id: string;
+          audience_segment_id: string | null;
+          full_name: string;
+          job_title: string;
+          company: string;
+          profile_url: string | null;
+          supplied_notes: string;
+          status: ProspectStatus;
+          first_contacted_at: string | null;
+          first_replied_at: string | null;
+          first_meeting_booked_at: string | null;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
       };
     };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 }
