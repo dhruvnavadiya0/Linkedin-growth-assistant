@@ -3,21 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
 import {
-  Briefcase,
-  FileText,
-  LayoutDashboard,
-  Menu,
-  MessageSquarePlus,
-  PenTool,
-  Settings,
-  Sparkles,
-  Target,
-  Users,
-  X,
+  BriefcaseBusiness, FileText, LayoutDashboard, Menu, MessagesSquare,
+  PenLine, Settings, Target, Users, X, Building2, ChevronRight, CalendarDays,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 interface WorkspaceShellProps {
   workspaceName: string;
@@ -25,132 +14,100 @@ interface WorkspaceShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/business', label: 'Business Profile', icon: Briefcase },
-  { href: '/audiences', label: 'Audience Finder', icon: Target },
-  { href: '/content', label: 'Content Studio', icon: PenTool },
-  { href: '/outreach', label: 'Outreach Assistant', icon: MessageSquarePlus },
-  { href: '/prospects', label: 'Prospects', icon: Users },
-  { href: '/drafts', label: 'Draft Library', icon: FileText },
-  { href: '/settings', label: 'Settings', icon: Settings },
+const groups = [
+  { title: 'Workspace', links: [
+    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { href: '/business', label: 'Business Profile', icon: BriefcaseBusiness },
+  ] },
+  { title: 'Growth tools', links: [
+    { href: '/audiences', label: 'Audience Finder', icon: Target },
+    { href: '/content', label: 'Content Studio', icon: PenLine },
+    { href: '/outreach', label: 'Outreach Assistant', icon: MessagesSquare },
+  ] },
+  { title: 'Manage', links: [
+    { href: '/prospects', label: 'Prospects', icon: Users },
+    { href: '/drafts', label: 'Draft Library', icon: FileText },
+    { href: '/settings', label: 'Settings', icon: Settings },
+  ] },
 ];
 
-export function WorkspaceShell({
-  workspaceName,
-  activeProfileName,
-  children,
-}: WorkspaceShellProps) {
+export function WorkspaceShell({ workspaceName, activeProfileName, children }: WorkspaceShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const current = groups.flatMap(group => group.links)
+    .find(item => pathname === item.href || pathname.startsWith(item.href + '/'));
+  const date = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
+  }).format(new Date());
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 px-3 py-4">
-      <div className="space-y-5">
-        <div className="flex items-center justify-between px-2">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-slate-900 leading-tight">
-                Prospect Studio
-              </div>
-              <div className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                {workspaceName}
-              </div>
-            </div>
-          </Link>
-          <button
-            type="button"
-            className="lg:hidden rounded-md p-1 text-slate-500 hover:bg-slate-100"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close navigation"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            Active Business
-          </div>
-          <div className="mt-0.5 truncate text-xs font-medium text-slate-800">
-            {activeProfileName ?? 'No profile selected'}
-          </div>
-          {!activeProfileName && (
-            <Link
-              href="/business"
-              className="mt-1 inline-block text-[11px] font-medium text-indigo-600 hover:underline"
-            >
-              Set up profile →
-            </Link>
-          )}
-        </div>
-
-        <nav className="space-y-1" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                )}
-              >
-                <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-indigo-600' : 'text-slate-400')} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+  const sidebar = (
+    <div className="flex h-full flex-col overflow-y-auto bg-[#fffdf8] border-r border-slate-200 px-4 text-slate-900">
+      <div className="flex min-h-20 items-center justify-between px-2">
+        <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 font-display text-[20px] font-semibold tracking-tight">
+          <svg aria-hidden="true" viewBox="0 0 36 36" width="34" height="34">
+            <path fill="#7956bc" d="M18 18C5 18 0 13 0 0c13 0 18 5 18 18Z"/>
+            <path fill="#f87544" d="M18 18C18 5 23 0 36 0c0 13-5 18-18 18Z"/>
+            <path fill="#227e6b" d="M18 18c13 0 18 5 18 18-13 0-18-5-18-18Z"/>
+            <circle cx="8" cy="28" r="8" fill="#f6b83f"/>
+          </svg>
+          Prospect Studio
+        </Link>
+        <button className="lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={20}/></button>
       </div>
 
-      <div className="space-y-3 border-t border-slate-200 pt-3 px-1">
-        <Badge variant="teal" className="w-full justify-center py-1 text-[11px]">
-          Manual LinkedIn Workflow
-        </Badge>
+      <nav className="space-y-7 pt-5 pb-8" aria-label="Main navigation">
+        {groups.map(group => (
+          <div key={group.title} className="space-y-1">
+            <div className="mb-2.5 px-3 text-[10.5px] font-semibold uppercase tracking-[.13em] text-slate-500">{group.title}</div>
+            {group.links.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} aria-current={current?.href === href ? 'page' : undefined}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-[#eee8f5] aria-[current=page]:bg-[#382749] aria-[current=page]:text-white">
+                <Icon size={18} strokeWidth={1.8}/>{label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="mt-auto border-t border-slate-200 px-2 py-6">
+        <div className="flex items-center gap-3">
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#fbdcc9] text-[#90432b]"><Building2 size={19}/></div>
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500">Active business</div>
+            {activeProfileName ? <div className="mt-1 text-[13px] font-medium break-words">{activeProfileName}</div> :
+              <Link href="/business" onClick={() => setMobileOpen(false)} className="text-sm underline">Set up profile</Link>}
+          </div>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0">{sidebarContent}</aside>
-
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 lg:block">{sidebar}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative z-10 w-64 max-w-[80vw]">{sidebarContent}</div>
+          <div className="fixed inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)}/>
+          <div className="relative w-68 max-w-[90vw]">{sidebar}</div>
         </div>
       )}
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
-            aria-label="Open navigation"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <span className="text-sm font-semibold text-slate-900">Prospect Studio</span>
-          <div className="w-8" />
+      <div className="min-w-0 flex-1">
+        <header className="border-b border-slate-200 bg-[#fffdf8]">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 text-[13px] text-slate-500 sm:px-6 xl:px-9">
+            <button className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={21}/></button>
+            <span className="font-semibold text-slate-900 lg:hidden">Prospect Studio</span>
+            <Building2 size={17} className="hidden lg:block"/>
+            <span className="hidden truncate lg:block">{workspaceName}</span>
+            <ChevronRight size={15} className="hidden text-slate-400 lg:block"/>
+            <span className="hidden font-medium text-slate-900 lg:block">{current?.label}</span>
+            <span className="ml-auto hidden items-center gap-2 sm:flex"><CalendarDays size={16}/>{date}</span>
+            <span className="ml-auto flex items-center gap-2 text-xs font-medium text-slate-600 sm:ml-2 sm:border-l sm:border-slate-200 sm:pl-5">
+              <span className="rounded-[3px] bg-[#0a66c2] px-1 font-bold text-white">in</span> Manual workflow
+            </span>
+          </div>
         </header>
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {children}
-        </main>
+        <main className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 xl:px-9 xl:py-7">{children}</main>
       </div>
     </div>
   );

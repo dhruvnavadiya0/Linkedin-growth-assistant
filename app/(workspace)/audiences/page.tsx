@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
 import { AudienceFinder } from '@/components/audiences/audience-finder';
 
@@ -32,14 +33,14 @@ export default async function AudiencesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <PageHeading tone="mint">
+        <h1 className="text-slate-900">
           Audience Finder
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Generate target roles, industries, and manual LinkedIn search criteria. Pain points are hypotheses to verify manually.
         </p>
-      </div>
+      </PageHeading>
 
       <AudienceFinder
         profile={profile}

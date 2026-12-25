@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
 import { ProspectsBoard } from '@/components/prospects/prospects-board';
 
@@ -20,14 +21,14 @@ export default async function ProspectsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <PageHeading tone="mint">
+        <h1 className="text-slate-900">
           Prospects Pipeline
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Track manually recorded outreach stages from New to Contacted, Replied, and Meeting Booked.
         </p>
-      </div>
+      </PageHeading>
 
       <ProspectsBoard
         initialProspects={prospects ?? []}

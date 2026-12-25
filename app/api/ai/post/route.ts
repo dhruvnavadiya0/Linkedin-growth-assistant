@@ -8,6 +8,8 @@ import { fullPostJsonSchema } from '@/lib/ai/json-schemas';
 import { buildFullPostPrompt } from '@/lib/ai/prompts';
 import { apiError } from '@/lib/utils';
 
+export const maxDuration = 60;
+
 const requestSchema = z.object({
   businessProfileId: z.string().uuid(),
   contentIdeaId: z.string().uuid(),

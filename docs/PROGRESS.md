@@ -1,35 +1,15 @@
 # Implementation Progress — Prospect Studio
 
-## Phase 1 — Independent Database
-- **Status:** Completed (SQL files & TypeScript contract committed in `599e95a`).
-- **Files:** `supabase/migrations/202612220001_initial_schema.sql`, `supabase/migrations/202612220002_rpc_and_transitions.sql`, `supabase/seed.sql`, `supabase/tests/01_schema_and_rls.sql`, `lib/db/database.types.ts`, `docs/DB_CONTRACT.md`.
+## Phases 1–7 — Initial Build
+- Completed schema/migrations/seed/tests, Next.js App Router foundation, Business Profile CRUD, AI adapter, Audience Finder, Content Studio, Draft Library, Outreach Assistant, Prospects Kanban/List pipeline, Dashboard Overview, and Vitest unit tests.
 
-## Phase 2 — App Foundation & Business Profile
-- **Status:** Completed.
-- **Files:** `package.json`, `tsconfig.json`, `next.config.ts`, `middleware.ts`, `lib/supabase/{client,server}.ts`, `lib/domain/business-profile.ts`, `app/(auth)/login/page.tsx`, `app/(workspace)/layout.tsx`, `app/(workspace)/business/page.tsx`, `app/(workspace)/settings/page.tsx`, `app/api/business-profiles/**`, `app/api/workspace/bootstrap/route.ts`, `components/{ui,layout,business}/*`.
-
-## Phase 3 — AI Foundation & Audience Finder
-- **Status:** Completed.
-- **Files:** `lib/ai/{provider,ollama,gemini,schemas,json-schemas,prompts,rate-limit}.ts`, `app/api/ai/audience/route.ts`, `app/api/audiences/**`, `app/(workspace)/audiences/page.tsx`, `components/audiences/audience-finder.tsx`.
-
-## Phase 4 — Content Studio & Draft Library
-- **Status:** Completed.
-- **Files:** `lib/domain/drafts.ts`, `app/api/ai/content-ideas/route.ts`, `app/api/ai/post/route.ts`, `app/api/drafts/**`, `app/(workspace)/content/page.tsx`, `app/(workspace)/drafts/page.tsx`, `components/content/{content-studio,draft-library}.tsx`.
-
-## Phase 5 — Outreach Assistant
-- **Status:** Completed.
-- **Files:** `lib/domain/prospects.ts`, `app/api/prospects/route.ts`, `app/api/prospects/[id]/route.ts`, `app/api/ai/outreach/route.ts`, `app/(workspace)/outreach/page.tsx`, `components/outreach/outreach-assistant.tsx`.
-
-## Phase 6 — Prospect Tracking Dashboard
-- **Status:** Completed.
-- **Files:** `lib/domain/metrics.ts`, `app/api/prospects/[id]/status/route.ts`, `app/api/prospects/[id]/events/route.ts`, `app/api/follow-ups/route.ts`, `app/api/dashboard/route.ts`, `app/(workspace)/prospects/page.tsx`, `app/(workspace)/dashboard/page.tsx`, `components/prospects/prospects-board.tsx`, `components/dashboard/dashboard-overview.tsx`.
-
-## Phase 7 — Polish, QA & Delivery
-- **Status:** Completed.
-- **Files:** `vitest.config.ts`, `tests/unit/{schemas,drafts-and-prospects,metrics}.test.ts`, `README.md`.
-- **Checks Run & Outcomes:**
-  - `npm run typecheck` (`tsc --noEmit`): Passed with 0 errors.
-  - `npm run test` (`vitest run`): 3 test files, 10 unit tests passed.
-  - `npm run build` (`next build`): Passed cleanly; all 27 routes compiled and built.
-- **Not Yet Run / Blockers:**
-  - Live Supabase credentials (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) are not yet configured in `.env.local`, so `supabase/tests/01_schema_and_rls.sql` and live end-to-end browser tests against a hosted Supabase project + Ollama/Gemini have not been executed.
+## Post-Build Updates
+- **Direct no-login mode:** Removed `/login` and auth gating, added `supabase/migrations/202612220003_no_login_mode.sql`, updated `lib/supabase/server.ts` and `app/(workspace)/layout.tsx`.
+- **Gemini-only AI & Vercel optimization:**
+  - Removed `lib/ai/ollama.ts` and all Ollama runtime/env references.
+  - Simplified `lib/ai/provider.ts` and `app/(workspace)/settings/page.tsx` to Gemini-only (`gemini-2.5-flash`, `maxOutputTokens: 4096`).
+  - Verified live Gemini API key with structured JSON output.
+  - Removed unused `app/api/workspace/bootstrap/route.ts`.
+  - Added `export const maxDuration = 60` to all 4 AI API routes for Vercel serverless execution.
+  - Confirmed `devIndicators: false` and `poweredByHeader: false` in `next.config.ts`.
+  - Expanded Business Profile examples to 6 detailed multi-industry fictional profiles (`lib/domain/business-examples.ts`).

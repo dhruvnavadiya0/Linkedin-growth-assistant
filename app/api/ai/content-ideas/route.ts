@@ -8,6 +8,8 @@ import { contentIdeasJsonSchema } from '@/lib/ai/json-schemas';
 import { buildContentIdeasPrompt } from '@/lib/ai/prompts';
 import { apiError } from '@/lib/utils';
 
+export const maxDuration = 60;
+
 const requestSchema = z.object({
   businessProfileId: z.string().uuid(),
   audienceSegmentId: z.string().uuid().optional().nullable(),

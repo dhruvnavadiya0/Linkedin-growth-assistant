@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
 import { ContentStudio } from '@/components/content/content-studio';
 
@@ -39,14 +40,14 @@ export default async function ContentPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <PageHeading tone="lilac">
+        <h1 className="text-slate-900">
           Content Studio
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Generate tailored LinkedIn post ideas, draft full posts, edit, approve, and copy for manual posting.
         </p>
-      </div>
+      </PageHeading>
 
       <ContentStudio
         profile={profile}

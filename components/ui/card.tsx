@@ -20,7 +20,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn('text-base font-semibold tracking-tight text-slate-900', className)}
+      className={cn('text-[17px] font-semibold tracking-tight text-slate-900', className)}
       {...props}
     />
   );

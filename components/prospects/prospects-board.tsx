@@ -159,8 +159,8 @@ export function ProspectsBoard({ initialProspects, segments }: ProspectsBoardPro
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1">
-          <div className="relative min-w-[200px] flex-1 max-w-xs">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1 basis-full xl:basis-0">
+          <div className="relative w-full sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
               className="pl-9"
@@ -170,7 +170,7 @@ export function ProspectsBoard({ initialProspects, segments }: ProspectsBoardPro
             />
           </div>
           <select
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            className="h-9 w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-3 text-sm"
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
           >
@@ -182,7 +182,7 @@ export function ProspectsBoard({ initialProspects, segments }: ProspectsBoardPro
             ))}
           </select>
           <select
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            className="h-9 w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-3 text-sm"
             value={segmentFilter}
             onChange={(e) => setSegmentFilter(e.target.value)}
           >

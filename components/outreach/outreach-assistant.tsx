@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Check, CheckCircle2, Copy, RefreshCw, Sparkles, UserPlus } from 'lucide-react';
+import { Check, CheckCircle2, Copy, RefreshCw, MailPlus, UserPlus } from 'lucide-react';
 
 type BusinessProfile = Database['public']['Tables']['business_profiles']['Row'];
 type AudienceSegment = Database['public']['Tables']['audience_segments']['Row'];
@@ -364,7 +364,7 @@ export function OutreachAssistant({
                 {prospectDrafts.length > 0 ? (
                   <RefreshCw className="h-3.5 w-3.5" />
                 ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <MailPlus className="h-3.5 w-3.5" />
                 )}
                 {generating
                   ? 'Generating...'

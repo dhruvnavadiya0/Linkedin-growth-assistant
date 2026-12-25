@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Check, Copy, Search, Sparkles } from 'lucide-react';
+import { Check, Copy, Search, ScanSearch } from 'lucide-react';
 
 type BusinessProfile = Database['public']['Tables']['business_profiles']['Row'];
 type AudienceStrategy = Database['public']['Tables']['audience_strategies']['Row'];
@@ -148,7 +148,7 @@ export function AudienceFinder({
                 : 'No audience strategy generated yet'}
             </span>
             <Button onClick={handleGenerateClick} disabled={loading}>
-              <Sparkles className="h-4 w-4" />
+              <ScanSearch className="h-4 w-4" />
               {loading ? 'Generating 3 segments...' : 'Generate Audience Strategy'}
             </Button>
           </div>
@@ -162,7 +162,7 @@ export function AudienceFinder({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleSegments.map((seg) => (
             <Card key={seg.id} className="flex flex-col">
               <CardHeader>
@@ -203,7 +203,7 @@ export function AudienceFinder({
                           key={key}
                           className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5"
                         >
-                          <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-700 break-all">
+                          <span className="flex items-center gap-1.5 text-xs text-slate-700 break-words">
                             <Search className="h-3 w-3 shrink-0 text-slate-400" />
                             {q}
                           </span>

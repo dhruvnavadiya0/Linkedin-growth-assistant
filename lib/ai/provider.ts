@@ -1,14 +1,10 @@
 import { z } from 'zod';
-import { callOllamaJson } from './ollama';
 import { callGeminiJson } from './gemini';
 
-export type ConfiguredProvider = 'ollama' | 'gemini';
+export type ConfiguredProvider = 'gemini';
 
 export function getConfiguredProvider(): ConfiguredProvider {
-  const raw = (process.env.AI_PROVIDER || 'ollama').toLowerCase().trim();
-  if (raw === 'gemini') return 'gemini';
-  if (raw === 'ollama') return 'ollama';
-  throw new Error(`Unsupported AI_PROVIDER "${raw}". Use "ollama" or "gemini".`);
+  return 'gemini';
 }
 
 export interface GenerateStructuredOptions<T extends z.ZodTypeAny> {
@@ -51,20 +47,12 @@ export async function generateStructured<T extends z.ZodTypeAny>(
         ? opts.userPrompt
         : `${opts.userPrompt}\n\nIMPORTANT: Your previous response failed JSON schema validation (${lastError?.message ?? 'invalid format'}). Return strictly valid JSON matching the schema.`;
 
-    const raw =
-      provider === 'gemini'
-        ? await callGeminiJson({
-            systemPrompt: opts.systemPrompt,
-            userPrompt: promptWithRetryNote,
-            responseSchema: opts.jsonSchema,
-            timeoutMs: opts.timeoutMs,
-          })
-        : await callOllamaJson({
-            systemPrompt: opts.systemPrompt,
-            userPrompt: promptWithRetryNote,
-            jsonSchema: opts.jsonSchema,
-            timeoutMs: opts.timeoutMs,
-          });
+    const raw = await callGeminiJson({
+      systemPrompt: opts.systemPrompt,
+      userPrompt: promptWithRetryNote,
+      responseSchema: opts.jsonSchema,
+      timeoutMs: opts.timeoutMs,
+    });
 
     try {
       const parsedJson = extractJson(raw.rawText);

@@ -8,6 +8,8 @@ import { audienceStrategyJsonSchema } from '@/lib/ai/json-schemas';
 import { buildAudiencePrompt } from '@/lib/ai/prompts';
 import { apiError } from '@/lib/utils';
 
+export const maxDuration = 60;
+
 const requestSchema = z.object({
   businessProfileId: z.string().uuid(),
   focusBrief: z.string().trim().max(1000).optional().default(''),

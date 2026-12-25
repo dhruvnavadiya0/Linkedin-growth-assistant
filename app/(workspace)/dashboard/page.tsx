@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import { PenLine, Target } from 'lucide-react';
+import { Coast } from '@/components/dashboard/coast';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
 import { computeDashboardMetrics } from '@/lib/domain/metrics';
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
@@ -30,16 +33,24 @@ export default async function DashboardPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Workspace Overview
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Derived from your manually recorded prospect stages and follow-up tasks.
-        </p>
-      </div>
-
+    <div className="space-y-5">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-[#ffebcf] px-5 py-6 sm:px-7 sm:py-7">
+        <Coast />
+        <div className="relative">
+          <h1 className="overview-title text-slate-900">Growth <em className="font-normal">overview</em></h1>
+          <p className="mt-1.5 text-sm text-slate-600 sm:max-w-[54%]">
+            Track your LinkedIn outreach, replies, and meetings.
+          </p>
+          <div className="mt-5 flex max-md:flex-col max-md:items-start gap-3 text-[13px] font-semibold">
+            <Link href="/audiences" className="flex items-center gap-2 rounded-lg bg-[#382749] px-4 py-2.5 text-white hover:bg-indigo-700">
+              <Target size={17}/> Find audiences
+            </Link>
+            <Link href="/content" className="flex items-center gap-2 rounded-lg border border-[#d7bea4] bg-[#fffdf8] px-4 py-2.5 text-slate-900 hover:bg-slate-50">
+              <PenLine size={16}/> Draft LinkedIn post
+            </Link>
+          </div>
+        </div>
+      </section>
       <DashboardOverview
         initialMetrics={metrics}
         initialTasks={(tasks ?? []) as never}

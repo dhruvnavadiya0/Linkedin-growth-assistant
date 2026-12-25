@@ -16,7 +16,19 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowRight, CheckCircle2, PenTool, Target } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Users, Send, MessagesSquare, CalendarCheck, ListChecks } from 'lucide-react';
+
+const colors = {
+  new: '#8970bb',
+  contacted: '#e6754a',
+  replied: '#298a78',
+  meeting_booked: '#e6a122',
+  closed: '#573754',
+};
+
+const dateLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', timeZone: 'UTC',
+});
 
 interface FollowUpItem {
   id: string;
@@ -77,9 +89,16 @@ export function DashboardOverview({
 
   const openTasks = tasks.filter((t) => !t.completed_at);
   const nowMs = Date.now();
+  const summary = [
+    { label: 'Total prospects', value: metrics.totalProspects, detail: 'In your pipeline', icon: Users, tint: 'bg-[#e8e0f8] text-[#49306b]' },
+    { label: 'Contacted', value: metrics.everContacted, detail: 'All-time contacts', icon: Send, tint: 'bg-[#ffdfcc] text-[#803d20]' },
+    { label: 'Replies', value: metrics.everReplied, detail: `${metrics.cohortReplyRateDisplay} reply rate · ${days}d`, icon: MessagesSquare, tint: 'bg-[#d3efe5] text-[#165a50]' },
+    { label: 'Meetings booked', value: metrics.everMeetingBooked, detail: `${metrics.cohortMeetingRateDisplay} booking rate · ${days}d`, icon: CalendarCheck, tint: 'bg-[#ffedb9] text-[#6a4813]' },
+  ];
+  const hasActivity = metrics.activitySeries.some(row => row.contacted || row.replied || row.meeting_booked);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {!hasProfile && (
         <Card className="border-indigo-200 bg-indigo-50/60">
           <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
@@ -100,156 +119,107 @@ export function DashboardOverview({
         </Card>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Total Saved Prospects</CardDescription>
-            <CardTitle className="text-2xl">{metrics.totalProspects}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-slate-500">
-            Active workspace pipeline
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Ever Contacted</CardDescription>
-            <CardTitle className="text-2xl">{metrics.everContacted}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-slate-500">
-            Lifetime manually logged contacts
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Ever Replied ({days}d cohort rate)</CardDescription>
-            <CardTitle className="text-2xl">
-              {metrics.everReplied}{' '}
-              <span className="text-sm font-normal text-teal-700">
-                ({metrics.cohortReplyRateDisplay})
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-slate-500">
-            Based on {metrics.cohortContactedCount} contacted in last {days}d
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1">
-            <CardDescription>Meetings Booked ({days}d cohort)</CardDescription>
-            <CardTitle className="text-2xl">
-              {metrics.everMeetingBooked}{' '}
-              <span className="text-sm font-normal text-indigo-700">
-                ({metrics.cohortMeetingRateDisplay})
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-slate-500">
-            Manually recorded outcomes
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {summary.map(({ label, value, detail, icon: Icon, tint }) => (
+          <Card key={label} className={`rounded-2xl border-0 p-3 shadow-none sm:p-4 xl:p-5 ${tint}`}>
+            <div className="flex min-h-8 items-center gap-2 text-[13px] max-[370px]:flex-col max-[370px]:items-start font-semibold xl:text-sm">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/60"><Icon size={17}/></span>
+              {label}
+            </div>
+            <div className="mt-3 text-[36px] leading-10 text-slate-900 font-medium tracking-tight tabular-nums">{value}</div>
+            <div className="mt-1 text-xs text-slate-700">{detail}</div>
+          </Card>
+        ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Activity Chart */}
-        <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle>Manual Outreach Activity (Asia/Kolkata)</CardTitle>
-              <CardDescription>
-                First-reached stage transitions recorded per day
-              </CardDescription>
-            </div>
-            <div className="flex gap-1">
-              {([7, 14, 30] as const).map((d) => (
-                <Button
-                  key={d}
-                  size="sm"
-                  variant={days === d ? 'primary' : 'outline'}
-                  disabled={loadingPeriod}
+      <div className="grid gap-5 md:grid-cols-[1.6fr_1fr]">
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>Outreach activity</CardTitle>
+            <div className="flex rounded-lg bg-slate-100 p-1">
+              {([7, 14, 30] as const).map(d => (
+                <button type="button" key={d} aria-pressed={days === d} disabled={loadingPeriod}
                   onClick={() => void changePeriod(d)}
-                >
+                  className="rounded-md px-3 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 aria-pressed:bg-white aria-pressed:text-indigo-600 aria-pressed:shadow-sm">
                   {d}d
-                </Button>
+                </button>
               ))}
             </div>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
+            <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+              {(['contacted', 'replied', 'meeting_booked'] as const).map(key => (
+                <span key={key} className="flex items-center gap-2">
+                  <span className="size-2.5 rounded-[3px]" style={{backgroundColor: colors[key]}}/>
+                  {PROSPECT_STATUS_LABELS[key]}
+                </span>
+              ))}
+            </div>
+            <div className="relative h-[182px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={metrics.activitySeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    tickFormatter={(v: string) => v.slice(5)}
-                  />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <Tooltip />
-                  <Bar dataKey="contacted" name="Contacted" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="replied" name="Replied" fill="#0d9488" radius={[4, 4, 0, 0]} />
-                  <Bar
-                    dataKey="meeting_booked"
-                    name="Meeting Booked"
-                    fill="#f59e0b"
-                    radius={[4, 4, 0, 0]}
-                  />
+                <BarChart data={metrics.activitySeries} margin={{top: 7, right: 5, bottom: 0, left: 0}}>
+                  <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#e5e0d9"/>
+                  <XAxis dataKey="date" axisLine={{stroke:'#e5e0d9'}} tickLine={false} tickMargin={10}
+                    tick={{ fontSize: 11, fill: '#706675' }} interval="preserveStartEnd" minTickGap={15}
+                    tickFormatter={(v: string) => dateLabel.format(new Date(v))}/>
+                  <YAxis width={30} axisLine={false} tickLine={false} allowDecimals={false}
+                    domain={[0, hasActivity ? 'auto' : 4]} tick={{ fontSize: 11, fill: '#706675' }}/>
+                  <Tooltip cursor={{fill:'#f4eef9'}} contentStyle={{borderRadius: 10, fontSize: 12}}/>
+                  {(['contacted', 'replied', 'meeting_booked'] as const).map(key => (
+                    <Bar key={key} dataKey={key} name={PROSPECT_STATUS_LABELS[key]} fill={colors[key]}
+                      radius={[3,3,0,0]} isAnimationActive={false}/>
+                  ))}
                 </BarChart>
               </ResponsiveContainer>
+              {!hasActivity && (
+                <span className="pointer-events-none absolute inset-x-0 top-[42%] mx-auto w-fit -translate-y-1/2 bg-white px-3 py-2 text-[13px] font-medium text-slate-500">
+                  No outreach recorded yet
+                </span>
+              )}
             </div>
+            <p className="mt-3 text-xs text-slate-500">Daily activity in Asia/Kolkata · Rates based on {metrics.cohortContactedCount} first contacted in {days} days</p>
           </CardContent>
         </Card>
 
-        {/* Current Stage Distribution + Shortcuts */}
-        <div className="lg:col-span-4 space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Current Stage Pipeline</CardTitle>
-              <CardDescription>Mutually exclusive current stage counts</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2.5 text-xs">
-              {PROSPECT_STATUSES.map((status) => (
-                <div key={status} className="flex items-center justify-between">
-                  <span className="font-medium text-slate-700">
-                    {PROSPECT_STATUS_LABELS[status]}
-                  </span>
-                  <Badge variant="slate">{metrics.currentStageCounts[status]}</Badge>
+        <Card className="@container">
+          <CardHeader>
+            <CardTitle>Prospect pipeline</CardTitle>
+            <CardDescription>Prospects by current stage</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center justify-evenly gap-5 @min-[330px]:min-h-56 @min-[330px]:flex-row">
+            <div className="relative w-[106px] shrink-0 @min-[330px]:w-[42%] max-w-[180px]">
+              <svg viewBox="0 0 120 120" aria-hidden="true" className="-rotate-90 fill-none stroke-[12]">
+                <circle cx="60" cy="60" r="52" stroke="#f0ede9"/>
+                {metrics.totalProspects > 0 && PROSPECT_STATUSES.map((key, index) => {
+                  const percent = 100 / metrics.totalProspects;
+                  const start = PROSPECT_STATUSES.slice(0, index).reduce((sum, k) => sum + metrics.currentStageCounts[k], 0);
+                  return <circle key={key} cx="60" cy="60" r="52" pathLength="100" stroke={colors[key]}
+                    strokeDasharray={`${percent * metrics.currentStageCounts[key]} 100`} strokeDashoffset={-percent * start}/>;
+                })}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <strong className="text-3xl font-semibold">{metrics.totalProspects}</strong>
+                <span className="text-xs text-slate-500">Total</span>
+              </div>
+            </div>
+            <div className="w-full space-y-2.5 text-[13px] @min-[330px]:space-y-4">
+              {PROSPECT_STATUSES.map(key => (
+                <div key={key} className="flex items-center gap-2">
+                  <span className="size-2.5 shrink-0 rounded-full" style={{backgroundColor: colors[key]}}/>
+                  <span className="text-slate-600">{PROSPECT_STATUS_LABELS[key]}</span>
+                  <strong className="ml-auto font-semibold">{metrics.currentStageCounts[key]}</strong>
                 </div>
               ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-2">
-              <Link href="/audiences">
-                <Button variant="outline" className="w-full justify-start">
-                  <Target className="h-4 w-4 text-indigo-600" />
-                  Find Target Audiences
-                </Button>
-              </Link>
-              <Link href="/content">
-                <Button variant="outline" className="w-full justify-start">
-                  <PenTool className="h-4 w-4 text-teal-600" />
-                  Draft LinkedIn Post
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
       {/* Follow-up Reminders */}
       <Card>
         <CardHeader>
-          <CardTitle>Follow-up Reminders ({openTasks.length} open)</CardTitle>
+          <CardTitle className="flex items-center gap-2"><ListChecks size={19} className="text-indigo-600"/> Follow-up reminders <Badge variant="indigo">{openTasks.length} open</Badge></CardTitle>
           <CardDescription>
-            Internal reminders only. Complete outreach manually on LinkedIn, then mark done here.
+            Follow up manually on LinkedIn, then mark each reminder done.
           </CardDescription>
         </CardHeader>
         <CardContent>

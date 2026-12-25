@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Check, CheckCircle2, Copy, Eye, PenLine, RefreshCw, Sparkles } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Eye, PenLine, RefreshCw, Lightbulb } from 'lucide-react';
 
 type BusinessProfile = Database['public']['Tables']['business_profiles']['Row'];
 type AudienceSegment = Database['public']['Tables']['audience_segments']['Row'];
@@ -253,7 +253,7 @@ export function ContentStudio({
 
           <div className="flex justify-end">
             <Button onClick={() => void handleGenerateIdeas()} disabled={generatingIdeas}>
-              <Sparkles className="h-4 w-4" />
+              <Lightbulb className="h-4 w-4" />
               {generatingIdeas ? 'Generating 5 ideas...' : 'Generate 5 Post Ideas'}
             </Button>
           </div>
@@ -340,7 +340,7 @@ export function ContentStudio({
                           <Button
                             size="sm"
                             variant="outline"
-                            disabled={generatingPost}
+                            className="shrink-0" disabled={generatingPost}
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedIdeaId(idea.id);
@@ -362,7 +362,7 @@ export function ContentStudio({
         {/* Right: Editor & Preview */}
         <div className="lg:col-span-7 space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-3 [&>div:first-child]:flex-[1_1_240px]">
               <div>
                 <CardTitle>3. Post Editor & Approval</CardTitle>
                 <CardDescription>
@@ -453,7 +453,7 @@ export function ContentStudio({
                         <Button
                           variant="ghost"
                           size="sm"
-                          disabled={generatingPost}
+                          className="shrink-0" disabled={generatingPost}
                           onClick={() => void handleGeneratePost(activeDraft.content_idea_id!)}
                         >
                           <RefreshCw className="h-3.5 w-3.5" />

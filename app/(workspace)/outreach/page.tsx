@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
 import { OutreachAssistant } from '@/components/outreach/outreach-assistant';
 
@@ -40,14 +41,14 @@ export default async function OutreachPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <PageHeading tone="gold">
+        <h1 className="text-slate-900">
           Outreach Assistant
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Add prospect details manually, generate a grounded 4-step message sequence, approve each draft, and copy for manual sending.
         </p>
-      </div>
+      </PageHeading>
 
       <OutreachAssistant
         profile={profile}

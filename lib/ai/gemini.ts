@@ -31,7 +31,7 @@ export async function callGeminiJson(req: GeminiJsonRequest): Promise<{
         responseMimeType: 'application/json',
         responseSchema: req.responseSchema,
         temperature: 0.4,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 4096,
         abortSignal: controller.signal,
       },
     });
@@ -42,6 +42,11 @@ export async function callGeminiJson(req: GeminiJsonRequest): Promise<{
     }
 
     return { rawText, model };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`Gemini request timed out after ${Math.round((req.timeoutMs ?? 45_000) / 1000)}s`);
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }

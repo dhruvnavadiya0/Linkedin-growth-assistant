@@ -8,6 +8,8 @@ import { outreachSequenceJsonSchema } from '@/lib/ai/json-schemas';
 import { buildOutreachPrompt } from '@/lib/ai/prompts';
 import { apiError } from '@/lib/utils';
 
+export const maxDuration = 60;
+
 const requestSchema = z.object({
   prospectId: z.string().uuid(),
 });
