@@ -17,19 +17,33 @@ export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
   closed: 'Closed',
 };
 
+export const safeOptionalUrlSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .optional()
+  .nullable()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => {
+      if (v === null) return true;
+      try {
+        const parsed = new URL(v);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Profile URL must start with http:// or https://' }
+  );
+
 export const createProspectSchema = z.object({
   businessProfileId: z.string().uuid(),
   audienceSegmentId: z.string().uuid().optional().nullable(),
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   jobTitle: z.string().trim().min(2, 'Job title is required').max(120),
   company: z.string().trim().min(1, 'Company is required').max(120),
-  profileUrl: z
-    .string()
-    .trim()
-    .max(300)
-    .optional()
-    .nullable()
-    .transform((v) => (v && v.length > 0 ? v : null)),
+  profileUrl: safeOptionalUrlSchema,
   suppliedNotes: z.string().trim().max(2000).optional().default(''),
 });
 
@@ -37,7 +51,7 @@ export const updateProspectSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   jobTitle: z.string().trim().min(2).max(120).optional(),
   company: z.string().trim().min(1).max(120).optional(),
-  profileUrl: z.string().trim().max(300).nullable().optional(),
+  profileUrl: safeOptionalUrlSchema,
   suppliedNotes: z.string().trim().max(2000).optional(),
   audienceSegmentId: z.string().uuid().nullable().optional(),
 });

@@ -418,9 +418,19 @@ export function OutreachAssistant({
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-slate-500">
+                          <span
+                            className={`text-[11px] font-mono ${
+                              draft.kind === 'connection_note' && currentText.length > 300
+                                ? 'font-semibold text-rose-600'
+                                : 'text-slate-500'
+                            }`}
+                          >
                             {currentText.length} chars
+                            {draft.kind === 'connection_note' ? ' (target ≤300)' : ''}
                           </span>
+                          <Badge variant={draft.provider === 'seed' ? 'slate' : 'teal'}>
+                            {draft.provider === 'seed' ? 'Seeded' : 'AI'}
+                          </Badge>
                           <Badge variant={draft.status === 'approved' ? 'teal' : 'amber'}>
                             {draft.status} · rev {draft.revision}
                           </Badge>

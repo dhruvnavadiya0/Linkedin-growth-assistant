@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { apiError } from '@/lib/utils';
 
 export async function GET(request: NextRequest) {
   try {
-    const businessProfileId = request.nextUrl.searchParams.get('businessProfileId');
     const { supabase, workspaceId } = await requireWorkspaceContext();
+    let businessProfileId = request.nextUrl.searchParams.get('businessProfileId');
+    if (!businessProfileId) {
+      const { activeProfile } = await getActiveBusinessProfile(supabase, workspaceId);
+      businessProfileId = activeProfile?.id ?? null;
+    }
 
     let stratQuery = supabase
       .from('audience_strategies')

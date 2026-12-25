@@ -51,20 +51,16 @@ export class AuthError extends Error {
   }
 }
 
-export async function requireWorkspaceContext(
-  requestedWorkspaceId?: string | null
-): Promise<WorkspaceContext> {
+/**
+ * Always resolves the active workspace from server-side state only.
+ * Never accepts or trusts a client-supplied workspaceId.
+ */
+export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   const supabase = await createClient();
 
-  let query = supabase
+  const { data: workspaces, error: wsError } = await supabase
     .from('workspaces')
-    .select('id, name');
-
-  if (requestedWorkspaceId) {
-    query = query.eq('id', requestedWorkspaceId);
-  }
-
-  const { data: workspaces, error: wsError } = await query
+    .select('id, name')
     .order('created_at', { ascending: true })
     .limit(1);
 
@@ -78,7 +74,7 @@ export async function requireWorkspaceContext(
 
   let workspace = workspaces?.[0];
 
-  if (!workspace && !requestedWorkspaceId) {
+  if (!workspace) {
     const { data: created, error: createError } = await supabase
       .from('workspaces')
       .insert({ name: 'Prospect Studio', timezone: 'Asia/Kolkata' })

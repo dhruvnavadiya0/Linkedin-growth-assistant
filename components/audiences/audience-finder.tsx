@@ -25,15 +25,19 @@ export function AudienceFinder({
 }: AudienceFinderProps) {
   const [strategies, setStrategies] = React.useState(initialStrategies);
   const [segments, setSegments] = React.useState(initialSegments);
+  const [selectedStrategyId, setSelectedStrategyId] = React.useState<string>(
+    initialStrategies[0]?.id ?? ''
+  );
   const [focusBrief, setFocusBrief] = React.useState('');
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [confirmRegenerate, setConfirmRegenerate] = React.useState(false);
 
-  const latestStrategy = strategies[0] ?? null;
-  const visibleSegments = latestStrategy
-    ? segments.filter((s) => s.strategy_id === latestStrategy.id)
+  const activeStrategy =
+    strategies.find((s) => s.id === selectedStrategyId) ?? strategies[0] ?? null;
+  const visibleSegments = activeStrategy
+    ? segments.filter((s) => s.strategy_id === activeStrategy.id)
     : segments;
 
   async function runGeneration() {
@@ -59,6 +63,7 @@ export function AudienceFinder({
 
       setStrategies((prev) => [data.strategy, ...prev]);
       setSegments((prev) => [...data.segments, ...prev]);
+      setSelectedStrategyId(data.strategy.id);
     } catch {
       setError('Network error while contacting AI provider.');
     } finally {
@@ -141,12 +146,28 @@ export function AudienceFinder({
             </div>
           )}
 
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500">
-              {latestStrategy
-                ? `Latest strategy generated via ${latestStrategy.provider} (${latestStrategy.model})`
-                : 'No audience strategy generated yet'}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+              <span>
+                {activeStrategy
+                  ? `Showing ${activeStrategy.provider === 'seed' ? 'seeded demo' : activeStrategy.provider} (${activeStrategy.model})`
+                  : 'No audience strategy generated yet'}
+              </span>
+              {strategies.length > 1 && (
+                <select
+                  aria-label="Strategy history"
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700"
+                  value={activeStrategy?.id ?? ''}
+                  onChange={(e) => setSelectedStrategyId(e.target.value)}
+                >
+                  {strategies.map((st, idx) => (
+                    <option key={st.id} value={st.id}>
+                      {idx === 0 ? 'Latest' : `History #${strategies.length - idx}`} · {st.provider} · {new Date(st.created_at).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
             <Button onClick={handleGenerateClick} disabled={loading}>
               <ScanSearch className="h-4 w-4" />
               {loading ? 'Generating 3 segments...' : 'Generate Audience Strategy'}

@@ -47,6 +47,17 @@ export async function POST(request: NextRequest) {
 
     const { supabase, workspaceId } = await requireWorkspaceContext();
 
+    const { data: prospect } = await supabase
+      .from('prospects')
+      .select('id')
+      .eq('id', parsed.data.prospectId)
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
+
+    if (!prospect) {
+      return apiError('Prospect not found in this workspace', 404);
+    }
+
     const { data: task, error } = await supabase
       .from('follow_up_tasks')
       .insert({

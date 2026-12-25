@@ -4,10 +4,9 @@ import { businessProfileInputSchema } from '@/lib/domain/business-profile';
 import { ACTIVE_PROFILE_COOKIE } from '@/lib/supabase/active-profile';
 import { apiError } from '@/lib/utils';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const requestedWorkspaceId = request.nextUrl.searchParams.get('workspaceId');
-    const { supabase, workspaceId } = await requireWorkspaceContext(requestedWorkspaceId);
+    const { supabase, workspaceId } = await requireWorkspaceContext();
 
     const { data, error } = await supabase
       .from('business_profiles')
@@ -35,12 +34,7 @@ export async function POST(request: NextRequest) {
       return apiError('Invalid JSON request body', 400);
     }
 
-    const requestedWorkspaceId =
-      typeof (body as Record<string, unknown>).workspaceId === 'string'
-        ? ((body as Record<string, unknown>).workspaceId as string)
-        : null;
-
-    const { supabase, workspaceId } = await requireWorkspaceContext(requestedWorkspaceId);
+    const { supabase, workspaceId } = await requireWorkspaceContext();
 
     const parsed = businessProfileInputSchema.safeParse(body);
     if (!parsed.success) {

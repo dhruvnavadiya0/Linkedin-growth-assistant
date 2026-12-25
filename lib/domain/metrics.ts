@@ -33,8 +33,11 @@ export function formatKolkataDateKey(isoOrDate: string | Date): string {
 }
 
 export function formatRate(numerator: number, denominator: number): string {
-  if (denominator <= 0) return '—';
-  return `${Math.round((numerator / denominator) * 100)}%`;
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator <= 0) {
+    return '—';
+  }
+  const pct = Math.round((numerator / denominator) * 100);
+  return Number.isFinite(pct) ? `${pct}%` : '—';
 }
 
 export function computeDashboardMetrics(params: {

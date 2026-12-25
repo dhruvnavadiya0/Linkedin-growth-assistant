@@ -103,7 +103,12 @@ export function DraftLibrary({ initialDrafts }: { initialDrafts: Draft[] }) {
               <Card key={draft.id} className="flex flex-col justify-between">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="indigo">{getDraftKindLabel(draft.kind)}</Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant="indigo">{getDraftKindLabel(draft.kind)}</Badge>
+                      <Badge variant={draft.provider === 'seed' ? 'slate' : 'teal'}>
+                        {draft.provider === 'seed' ? 'Seeded example' : 'AI generated'}
+                      </Badge>
+                    </div>
                     <Badge variant={draft.status === 'approved' ? 'teal' : 'amber'}>
                       {draft.status} · rev {draft.revision}
                     </Badge>

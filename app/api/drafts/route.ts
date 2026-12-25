@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { apiError } from '@/lib/utils';
 
 export async function GET(request: NextRequest) {
@@ -9,11 +10,21 @@ export async function GET(request: NextRequest) {
     const status = request.nextUrl.searchParams.get('status');
     const prospectId = request.nextUrl.searchParams.get('prospectId');
 
+    let businessProfileId = request.nextUrl.searchParams.get('businessProfileId');
+    if (!businessProfileId) {
+      const { activeProfile } = await getActiveBusinessProfile(supabase, workspaceId);
+      businessProfileId = activeProfile?.id ?? null;
+    }
+
     let query = supabase
       .from('drafts')
       .select('*')
       .eq('workspace_id', workspaceId)
       .order('updated_at', { ascending: false });
+
+    if (businessProfileId) {
+      query = query.eq('business_profile_id', businessProfileId);
+    }
 
     if (kind && ['post', 'connection_note', 'opening_message', 'follow_up_1', 'follow_up_2'].includes(kind)) {
       query = query.eq('kind', kind as 'post' | 'connection_note' | 'opening_message' | 'follow_up_1' | 'follow_up_2');

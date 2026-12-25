@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { createProspectSchema } from '@/lib/domain/prospects';
 import { apiError } from '@/lib/utils';
 
 export async function GET(request: NextRequest) {
   try {
     const { supabase, workspaceId } = await requireWorkspaceContext();
-    const businessProfileId = request.nextUrl.searchParams.get('businessProfileId');
+    let businessProfileId = request.nextUrl.searchParams.get('businessProfileId');
+    if (!businessProfileId) {
+      const { activeProfile } = await getActiveBusinessProfile(supabase, workspaceId);
+      businessProfileId = activeProfile?.id ?? null;
+    }
     const status = request.nextUrl.searchParams.get('status');
     const search = request.nextUrl.searchParams.get('q');
 
@@ -51,6 +56,32 @@ export async function POST(request: NextRequest) {
     }
 
     const { supabase, workspaceId, userId } = await requireWorkspaceContext();
+
+    // Verify business profile belongs to this workspace
+    const { data: profile } = await supabase
+      .from('business_profiles')
+      .select('id')
+      .eq('id', parsed.data.businessProfileId)
+      .eq('workspace_id', workspaceId)
+      .maybeSingle();
+
+    if (!profile) {
+      return apiError('Business profile not found in this workspace', 404);
+    }
+
+    if (parsed.data.audienceSegmentId) {
+      const { data: segment } = await supabase
+        .from('audience_segments')
+        .select('id')
+        .eq('id', parsed.data.audienceSegmentId)
+        .eq('workspace_id', workspaceId)
+        .eq('business_profile_id', profile.id)
+        .maybeSingle();
+
+      if (!segment) {
+        return apiError('Audience segment not found for this business profile', 404);
+      }
+    }
 
     const { data: prospect, error } = await supabase
       .from('prospects')

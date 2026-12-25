@@ -5,11 +5,10 @@ import { apiError } from '@/lib/utils';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-export async function GET(request: NextRequest, context: RouteContext) {
+export async function GET(_request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
-    const requestedWorkspaceId = request.nextUrl.searchParams.get('workspaceId');
-    const { supabase, workspaceId } = await requireWorkspaceContext(requestedWorkspaceId);
+    const { supabase, workspaceId } = await requireWorkspaceContext();
 
     const { data, error } = await supabase
       .from('business_profiles')
@@ -42,12 +41,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return apiError('Invalid JSON request body', 400);
     }
 
-    const requestedWorkspaceId =
-      typeof (body as Record<string, unknown>).workspaceId === 'string'
-        ? ((body as Record<string, unknown>).workspaceId as string)
-        : null;
-
-    const { supabase, workspaceId } = await requireWorkspaceContext(requestedWorkspaceId);
+    const { supabase, workspaceId } = await requireWorkspaceContext();
 
     const parsed = businessProfileUpdateSchema.safeParse(body);
     if (!parsed.success) {
