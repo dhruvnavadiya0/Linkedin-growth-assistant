@@ -81,7 +81,7 @@ export async function requireWorkspaceContext(
   if (!workspace && !requestedWorkspaceId) {
     const { data: created, error: createError } = await supabase
       .from('workspaces')
-      .insert({ name: 'BrightBridge Automation', timezone: 'Asia/Kolkata' })
+      .insert({ name: 'Prospect Studio', timezone: 'Asia/Kolkata' })
       .select('id, name')
       .single();
 

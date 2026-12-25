@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   BriefcaseBusiness, FileText, LayoutDashboard, Menu, MessagesSquare,
   PenLine, Settings, Target, Users, X, Building2, ChevronRight, CalendarDays,
@@ -10,7 +10,9 @@ import {
 
 interface WorkspaceShellProps {
   workspaceName: string;
+  activeProfileId: string | null;
   activeProfileName: string | null;
+  profiles: Array<{ id: string; name: string }>;
   children: React.ReactNode;
 }
 
@@ -31,9 +33,32 @@ const groups = [
   ] },
 ];
 
-export function WorkspaceShell({ workspaceName, activeProfileName, children }: WorkspaceShellProps) {
+export function WorkspaceShell({
+  workspaceName,
+  activeProfileId,
+  activeProfileName,
+  profiles,
+  children,
+}: WorkspaceShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [switching, setSwitching] = React.useState(false);
+
+  async function handleSwitchProfile(nextId: string) {
+    if (!nextId || nextId === activeProfileId) return;
+    setSwitching(true);
+    try {
+      await fetch('/api/business-profiles/switch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId: nextId }),
+      });
+      router.refresh();
+    } finally {
+      setSwitching(false);
+    }
+  }
   const current = groups.flatMap(group => group.links)
     .find(item => pathname === item.href || pathname.startsWith(item.href + '/'));
   const date = new Intl.DateTimeFormat('en-US', {
@@ -70,13 +95,28 @@ export function WorkspaceShell({ workspaceName, activeProfileName, children }: W
         ))}
       </nav>
 
-      <div className="mt-auto border-t border-slate-200 px-2 py-6">
-        <div className="flex items-center gap-3">
+      <div className="mt-auto border-t border-slate-200 px-2 py-5">
+        <div className="flex items-start gap-3">
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#fbdcc9] text-[#90432b]"><Building2 size={19}/></div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-slate-500">Active business</div>
-            {activeProfileName ? <div className="mt-1 text-[13px] font-medium break-words">{activeProfileName}</div> :
-              <Link href="/business" onClick={() => setMobileOpen(false)} className="text-sm underline">Set up profile</Link>}
+            {profiles.length > 1 ? (
+              <select
+                aria-label="Switch active business"
+                disabled={switching}
+                value={activeProfileId ?? ''}
+                onChange={(e) => void handleSwitchProfile(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
+              >
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            ) : activeProfileName ? (
+              <div className="mt-1 text-[13px] font-medium break-words">{activeProfileName}</div>
+            ) : (
+              <Link href="/business" onClick={() => setMobileOpen(false)} className="text-sm underline">Set up profile</Link>
+            )}
           </div>
         </div>
       </div>
@@ -98,7 +138,7 @@ export function WorkspaceShell({ workspaceName, activeProfileName, children }: W
             <button className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={21}/></button>
             <span className="font-semibold text-slate-900 lg:hidden">Prospect Studio</span>
             <Building2 size={17} className="hidden lg:block"/>
-            <span className="hidden truncate lg:block">{workspaceName}</span>
+            <span className="hidden truncate lg:block">{activeProfileName ?? workspaceName}</span>
             <ChevronRight size={15} className="hidden text-slate-400 lg:block"/>
             <span className="hidden font-medium text-slate-900 lg:block">{current?.label}</span>
             <span className="ml-auto hidden items-center gap-2 sm:flex"><CalendarDays size={16}/>{date}</span>

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { isSupabaseConfigured } from '@/lib/utils';
 import { WorkspaceShell } from '@/components/layout/workspace-shell';
 
@@ -53,7 +54,7 @@ export default async function WorkspaceLayout({
   if (!activeWorkspace) {
     const { data: created } = await supabase
       .from('workspaces')
-      .insert({ name: 'BrightBridge Automation', timezone: 'Asia/Kolkata' })
+      .insert({ name: 'Prospect Studio', timezone: 'Asia/Kolkata' })
       .select('id, name')
       .single();
     activeWorkspace = created ?? undefined;
@@ -62,21 +63,23 @@ export default async function WorkspaceLayout({
   const workspaceId = activeWorkspace?.id;
   const workspaceName = activeWorkspace?.name ?? 'Prospect Studio';
 
+  let activeProfileId: string | null = null;
   let activeProfileName: string | null = null;
+  let profileOptions: Array<{ id: string; name: string }> = [];
+
   if (workspaceId) {
-    const { data: profiles } = await supabase
-      .from('business_profiles')
-      .select('name')
-      .eq('workspace_id', workspaceId)
-      .order('created_at', { ascending: true })
-      .limit(1);
-    activeProfileName = profiles?.[0]?.name ?? null;
+    const { activeProfile, profiles } = await getActiveBusinessProfile(supabase, workspaceId);
+    activeProfileId = activeProfile?.id ?? null;
+    activeProfileName = activeProfile?.name ?? null;
+    profileOptions = profiles.map((p) => ({ id: p.id, name: p.name }));
   }
 
   return (
     <WorkspaceShell
       workspaceName={workspaceName}
+      activeProfileId={activeProfileId}
       activeProfileName={activeProfileName}
+      profiles={profileOptions}
     >
       {children}
     </WorkspaceShell>

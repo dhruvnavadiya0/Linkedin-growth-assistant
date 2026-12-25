@@ -1,18 +1,11 @@
 import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { OutreachAssistant } from '@/components/outreach/outreach-assistant';
 
 export default async function OutreachPage() {
   const { supabase, workspaceId } = await requireWorkspaceContext();
-
-  const { data: profiles } = await supabase
-    .from('business_profiles')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: true })
-    .limit(1);
-
-  const profile = profiles?.[0] ?? null;
+  const { activeProfile: profile } = await getActiveBusinessProfile(supabase, workspaceId);
 
   const [{ data: segments }, { data: prospects }, { data: drafts }] = profile
     ? await Promise.all([
@@ -42,9 +35,7 @@ export default async function OutreachPage() {
   return (
     <div className="space-y-6">
       <PageHeading tone="gold">
-        <h1 className="text-slate-900">
-          Outreach Assistant
-        </h1>
+        <h1 className="text-slate-900">Outreach Assistant</h1>
         <p className="mt-1 text-sm text-slate-600">
           Add prospect details manually, generate a grounded 4-step message sequence, approve each draft, and copy for manual sending.
         </p>

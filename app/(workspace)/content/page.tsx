@@ -1,18 +1,11 @@
 import { PageHeading } from '@/components/layout/page-heading';
 import { requireWorkspaceContext } from '@/lib/supabase/server';
+import { getActiveBusinessProfile } from '@/lib/supabase/active-profile';
 import { ContentStudio } from '@/components/content/content-studio';
 
 export default async function ContentPage() {
   const { supabase, workspaceId } = await requireWorkspaceContext();
-
-  const { data: profiles } = await supabase
-    .from('business_profiles')
-    .select('*')
-    .eq('workspace_id', workspaceId)
-    .order('created_at', { ascending: true })
-    .limit(1);
-
-  const profile = profiles?.[0] ?? null;
+  const { activeProfile: profile } = await getActiveBusinessProfile(supabase, workspaceId);
 
   const [{ data: segments }, { data: ideas }, { data: posts }] = profile
     ? await Promise.all([
@@ -41,9 +34,7 @@ export default async function ContentPage() {
   return (
     <div className="space-y-6">
       <PageHeading tone="lilac">
-        <h1 className="text-slate-900">
-          Content Studio
-        </h1>
+        <h1 className="text-slate-900">Content Studio</h1>
         <p className="mt-1 text-sm text-slate-600">
           Generate tailored LinkedIn post ideas, draft full posts, edit, approve, and copy for manual posting.
         </p>

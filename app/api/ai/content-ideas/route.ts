@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
-import { checkRateLimit } from '@/lib/ai/rate-limit';
+import { enforceAiRateLimit } from '@/lib/ai/rate-limit';
 import { generateStructured } from '@/lib/ai/provider';
 import { contentIdeasOutputSchema } from '@/lib/ai/schemas';
 import { contentIdeasJsonSchema } from '@/lib/ai/json-schemas';
@@ -24,12 +24,10 @@ export async function POST(request: NextRequest) {
       return apiError('Invalid request parameters', 400, parsed.error.flatten().fieldErrors);
     }
 
-    const { supabase, workspaceId, userId } = await requireWorkspaceContext();
+    const { supabase, workspaceId } = await requireWorkspaceContext();
 
-    const rate = checkRateLimit(`ai:${workspaceId}:${userId}`, 10, 60_000);
-    if (!rate.allowed) {
-      return apiError(`Rate limit exceeded. Try again in ${rate.retryAfterSeconds}s.`, 429);
-    }
+    const rateLimited = enforceAiRateLimit(request, workspaceId);
+    if (rateLimited) return rateLimited;
 
     const { data: profile } = await supabase
       .from('business_profiles')

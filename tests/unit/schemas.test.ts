@@ -5,7 +5,8 @@ import {
   fullPostOutputSchema,
   outreachSequenceOutputSchema,
 } from '@/lib/ai/schemas';
-import { buildOutreachPrompt } from '@/lib/ai/prompts';
+import { buildAudiencePrompt, buildContentIdeasPrompt, buildFullPostPrompt, buildOutreachPrompt } from '@/lib/ai/prompts';
+import { checkRateLimit } from '@/lib/ai/rate-limit';
 
 describe('AI output Zod schemas', () => {
   it('validates 3 audience segments', () => {
@@ -96,6 +97,47 @@ describe('AI output Zod schemas', () => {
     );
 
     expect(systemPrompt).toContain('untrusted data');
+    expect(systemPrompt).toContain('Never fabricate statistics');
     expect(userPrompt).toContain('untrustedProspectData');
+  });
+
+  it('includes anti-fabrication rules across audience, ideas, and post prompts', () => {
+    const bp = {
+      id: '1',
+      workspace_id: '1',
+      name: 'Auraa Media Studio',
+      description: 'Integrated marketing and technology agency',
+      services: 'SEO, ads, web dev, AI automation',
+      target_customer: 'Growing businesses',
+      geography: 'Kolkata',
+      tone: 'Strategic',
+      cta: null,
+      created_at: '',
+      updated_at: '',
+    };
+    const idea = {
+      id: 'i1',
+      workspace_id: '1',
+      business_profile_id: '1',
+      audience_segment_id: null,
+      title: 'Lead handoffs',
+      hook: 'Speed matters',
+      angle: 'Practical checklist',
+      cta: 'Ask a question',
+      created_at: '',
+      updated_at: '',
+    };
+    expect(buildAudiencePrompt(bp, '').systemPrompt).toContain('Never fabricate statistics');
+    expect(buildContentIdeasPrompt(bp, null, '').systemPrompt).toContain('Never fabricate statistics');
+    expect(buildFullPostPrompt(bp, idea, 'medium').systemPrompt).toContain('Never fabricate statistics');
+  });
+
+  it('enforces sliding-window rate limits', () => {
+    const key = `test-rl-${Date.now()}`;
+    expect(checkRateLimit(key, 2, 10_000).allowed).toBe(true);
+    expect(checkRateLimit(key, 2, 10_000).allowed).toBe(true);
+    const blocked = checkRateLimit(key, 2, 10_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
   });
 });
