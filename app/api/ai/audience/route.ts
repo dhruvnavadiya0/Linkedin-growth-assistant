@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
 import { enforceAiRateLimit } from '@/lib/ai/rate-limit';
+import { toSanitizedAiError } from '@/lib/ai/errors';
 import { generateStructured } from '@/lib/ai/provider';
 import { audienceStrategyOutputSchema } from '@/lib/ai/schemas';
 import { audienceStrategyJsonSchema } from '@/lib/ai/json-schemas';
@@ -112,7 +113,10 @@ export async function POST(request: NextRequest) {
     if (err instanceof AuthError) {
       return apiError(err.message, err.status);
     }
-    const msg = err instanceof Error ? err.message : 'AI generation failed';
-    return apiError(msg, 500);
+    const safe = toSanitizedAiError(err);
+    const headers = safe.retryAfterSeconds
+      ? { 'Retry-After': String(safe.retryAfterSeconds) }
+      : undefined;
+    return NextResponse.json({ error: safe.message }, { status: safe.status, headers });
   }
 }

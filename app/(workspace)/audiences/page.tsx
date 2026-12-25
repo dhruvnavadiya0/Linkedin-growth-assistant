@@ -34,6 +34,7 @@ export default async function AudiencesPage() {
       </PageHeading>
 
       <AudienceFinder
+        key={profile?.id ?? 'none'}
         profile={profile}
         initialStrategies={strategies ?? []}
         initialSegments={segments ?? []}

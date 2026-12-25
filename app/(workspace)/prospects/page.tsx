@@ -35,6 +35,7 @@ export default async function ProspectsPage() {
       </PageHeading>
 
       <ProspectsBoard
+        key={profile?.id ?? 'none'}
         initialProspects={prospects ?? []}
         segments={segments ?? []}
       />

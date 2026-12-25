@@ -58,6 +58,7 @@ export default async function DashboardPage() {
         </div>
       </section>
       <DashboardOverview
+        key={activeProfile?.id ?? 'none'}
         initialMetrics={metrics}
         initialTasks={(tasks ?? []) as never}
         hasProfile={Boolean(activeProfile)}

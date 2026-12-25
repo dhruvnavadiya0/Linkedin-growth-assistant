@@ -42,6 +42,7 @@ export default async function OutreachPage() {
       </PageHeading>
 
       <OutreachAssistant
+        key={profile?.id ?? 'none'}
         profile={profile}
         segments={segments ?? []}
         initialProspects={prospects ?? []}

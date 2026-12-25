@@ -25,7 +25,7 @@ export default async function DraftsPage() {
         </p>
       </PageHeading>
 
-      <DraftLibrary initialDrafts={drafts ?? []} />
+      <DraftLibrary key={profile?.id ?? 'none'} initialDrafts={drafts ?? []} />
     </div>
   );
 }

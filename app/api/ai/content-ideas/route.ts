@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AuthError, requireWorkspaceContext } from '@/lib/supabase/server';
 import { enforceAiRateLimit } from '@/lib/ai/rate-limit';
+import { toSanitizedAiError } from '@/lib/ai/errors';
 import { generateStructured } from '@/lib/ai/provider';
 import { contentIdeasOutputSchema } from '@/lib/ai/schemas';
 import { contentIdeasJsonSchema } from '@/lib/ai/json-schemas';
@@ -100,6 +101,10 @@ export async function POST(request: NextRequest) {
     if (err instanceof AuthError) {
       return apiError(err.message, err.status);
     }
-    return apiError(err instanceof Error ? err.message : 'Failed to generate ideas', 500);
+    const safe = toSanitizedAiError(err);
+    const headers = safe.retryAfterSeconds
+      ? { 'Retry-After': String(safe.retryAfterSeconds) }
+      : undefined;
+    return NextResponse.json({ error: safe.message }, { status: safe.status, headers });
   }
 }

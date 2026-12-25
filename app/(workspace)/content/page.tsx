@@ -41,6 +41,7 @@ export default async function ContentPage() {
       </PageHeading>
 
       <ContentStudio
+        key={profile?.id ?? 'none'}
         profile={profile}
         segments={segments ?? []}
         initialIdeas={ideas ?? []}

@@ -11,6 +11,7 @@ vi.mock('@/lib/ai/gemini', () => ({
 
 import { callGeminiJson } from '@/lib/ai/gemini';
 import { generateStructured } from '@/lib/ai/provider';
+import { toSanitizedAiError } from '@/lib/ai/errors';
 
 const mockedGemini = vi.mocked(callGeminiJson);
 
@@ -145,7 +146,31 @@ describe('Mocked Gemini provider retry & error handling', () => {
         jsonSchema: { type: 'object' },
         zodSchema: schema,
       })
-    ).rejects.toThrow(/AI output validation failed after retry/);
+    ).rejects.toThrow(/AI returned an unexpected format/);
+  });
+
+  it('sanitizes 429, 503, timeout, auth, and raw provider errors', () => {
+    const e429 = toSanitizedAiError({ status: 429, message: 'RESOURCE_EXHAUSTED secret-detail' });
+    expect(e429.status).toBe(429);
+    expect(e429.retryAfterSeconds).toBeGreaterThan(0);
+    expect(e429.message).not.toContain('secret-detail');
+
+    const e503 = toSanitizedAiError({ status: 503, message: 'UNAVAILABLE internal-host' });
+    expect(e503.status).toBe(503);
+    expect(e503.message).not.toContain('internal-host');
+
+    const abortErr = new Error('The operation was aborted');
+    abortErr.name = 'AbortError';
+    const eTimeout = toSanitizedAiError(abortErr);
+    expect(eTimeout.status).toBe(504);
+
+    const eAuth = toSanitizedAiError({ status: 403, message: 'API_KEY invalid AIza...' });
+    expect(eAuth.status).toBe(503);
+    expect(eAuth.message).not.toContain('AIza');
+
+    const eUnknown = toSanitizedAiError(new Error('raw stack dump'));
+    expect(eUnknown.status).toBe(500);
+    expect(eUnknown.message).not.toContain('raw stack dump');
   });
 
   it('surfaces network/API provider errors cleanly', async () => {

@@ -27,7 +27,7 @@ export default async function WorkspaceLayout({
 
   const supabase = await createClient();
 
-  let { data: workspaces, error: wsError } = await supabase
+  const { data: workspaces, error: wsError } = await supabase
     .from('workspaces')
     .select('id, name')
     .order('created_at', { ascending: true })
@@ -49,7 +49,7 @@ export default async function WorkspaceLayout({
     );
   }
 
-  let activeWorkspace = workspaces?.[0];
+  let activeWorkspace: { id: string; name: string } | undefined = workspaces?.[0];
 
   if (!activeWorkspace) {
     const { data: created } = await supabase

@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { AiProviderError, toSanitizedAiError } from './errors';
 
 export interface GeminiJsonRequest {
   systemPrompt: string;
@@ -13,7 +14,10 @@ export async function callGeminiJson(req: GeminiJsonRequest): Promise<{
 }> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured on the server.');
+    throw new AiProviderError(
+      'AI service is not properly configured on the server.',
+      503
+    );
   }
 
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -38,15 +42,16 @@ export async function callGeminiJson(req: GeminiJsonRequest): Promise<{
 
     const rawText = response.text ?? '';
     if (!rawText.trim()) {
-      throw new Error('Gemini returned an empty response');
+      throw new AiProviderError(
+        'AI returned an empty response. Please try again.',
+        502
+      );
     }
 
     return { rawText, model };
   } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error(`Gemini request timed out after ${Math.round((req.timeoutMs ?? 45_000) / 1000)}s`);
-    }
-    throw err;
+    console.error('[Gemini] generation failed:', err);
+    throw toSanitizedAiError(err);
   } finally {
     clearTimeout(timer);
   }

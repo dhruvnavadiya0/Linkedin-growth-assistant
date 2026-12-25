@@ -2,27 +2,41 @@
 
 **Date:** 2026-12-25  
 **Target Deployment:** `https://linkedin-growth-assistant-two.vercel.app/`  
+**Previous Deployed Commit:** `f45c089` (this QA pass is committed directly on top of `f45c089` on `main`)  
 **AI Provider:** Google Gemini (`gemini-2.5-flash`, server-only)
 
-## Completed Upgrades
+## Fixes Completed in Final Audit Pass
 
-1. **Active Business Consistency (Phase 2):** Replaced hardcoded top-header workspace label with `{activeProfileName ?? workspaceName}`. Updated fallback workspace name to `Prospect Studio`. All workspace pages and list APIs (`prospects`, `drafts`, `audiences`, `dashboard`) default to the active business profile cookie.
-2. **Audience Finder (Phase 3):** Added **Strategy History** dropdown so regenerated strategies remain accessible. Strengthened system prompts to label pain points as hypotheses and avoid fabricated stats/people.
-3. **Content Studio & Draft Library (Phase 4):** Added `Seeded example` vs `AI generated` badges. Approval invalidation and copy gating (`status === 'approved' && approved_revision === revision`) remain enforced at both UI and PostgreSQL RPC layers.
-4. **Outreach Assistant (Phase 5):** Hardened `safeOptionalUrlSchema` to reject non-HTTP schemes (`javascript:`) while keeping URLs strictly inert text. Added `≤300` char visual warning for `connection_note` and `Seeded` / `AI` badges.
-5. **Prospect Management & Metrics (Phase 6):** Verified `POST /api/prospects` validates `businessProfileId` and `audienceSegmentId` belong to the workspace, `POST /api/follow-ups` verifies `prospectId` belongs to the workspace, and `formatRate` guards against `NaN` / `Infinity` / zero denominators.
-6. **Public Demo Security (Phase 7):** Removed client-supplied `workspaceId` trust from `lib/supabase/server.ts` and `/api/business-profiles/**`. Upgraded `lib/ai/rate-limit.ts` to enforce **8 req/min per IP+workspace** and **30 req/min global per instance** with `Retry-After` headers. Added confirmation-gated `POST /api/business-profiles/reset-demo` restricted strictly to built-in fictional demo businesses.
-7. **Automated Testing (Phase 9):** Added deterministic Vitest suites (`tests/unit/provider-and-validation.test.ts`, `tests/unit/schemas.test.ts`, `tests/unit/drafts-and-prospects.test.ts`, `tests/unit/metrics.test.ts`) with mocked Gemini calls covering retry recovery, validation failures, provider timeouts, anti-fabrication prompt rules, URL sanitization, rate limits, approval gating, and metrics edge cases.
+1. **AI Error Sanitization (`lib/ai/errors.ts`, `lib/ai/gemini.ts`, `lib/ai/provider.ts`, all 4 `/api/ai/*` routes):**
+   - Added typed `AiProviderError` and `toSanitizedAiError()` mapping:
+     - Timeout / `AbortError` → HTTP `504` (`"AI generation timed out. Your input is preserved — please try again."`)
+     - Rate limit / `429` / `RESOURCE_EXHAUSTED` → HTTP `429` with `Retry-After` header
+     - Service unavailable / `503` / `UNAVAILABLE` → HTTP `503`
+     - Missing/invalid server key (`401`/`403`) → HTTP `503`
+     - Output validation failure after retry → HTTP `502`
+     - Unknown internal errors → HTTP `500` generic message
+   - Raw provider errors, payloads, URLs, and secrets are logged only on the server and never returned to clients.
+2. **Stale UI State Prevention on Business Switching:**
+   - Added `key={profile?.id ?? 'none'}` to client components in `dashboard`, `audiences`, `content`, `outreach`, `prospects`, and `drafts` Server Components so switching active business profiles cleanly resets client state with zero cross-business flicker.
+3. **ESLint Configuration (`eslint.config.mjs`) & Lint Cleanliness:**
+   - Added flat ESLint config (`next/core-web-vitals`, `next/typescript`) so `npm run lint` runs non-interactively.
+   - Fixed `prefer-const` in `app/(workspace)/layout.tsx`.
+4. **Previously Completed & Verified Fixes:**
+   - Dynamic top-header active business name (`{activeProfileName ?? workspaceName}`), Auraa Media Studio seeded default profile & 6 unique fictional demo datasets, anti-fabrication rules across all 4 system prompts, removal of client-supplied `workspaceId` trust, IP+workspace+global AI rate limiting, safe confirmation-gated demo reset (`POST /api/business-profiles/reset-demo`), Strategy History selector, `Seeded example` vs `AI generated` badges, safe `http/https` URL validation, `≤300` char connection-note warning, and `formatRate` `NaN`/`Infinity` protection.
 
-## Verification Results
+## Actual Executed Verification Results
 
-- `npm run typecheck` (`tsc --noEmit`): Executed after changes (see final command output).
-- `npm run test` (`vitest run`): Executed deterministic unit tests with mocked AI responses (see final command output).
-- `npm run build` (`next build`): Executed full production build (see final command output).
-- Live Gemini API smoke test: Verified earlier with `gemini-2.5-flash` structured JSON output (no bulk live quota consumption performed in this pass).
+- **`npm run lint` (`next lint`):** **Passed** — `✔ No ESLint warnings or errors`
+- **`npm run typecheck` (`tsc --noEmit`):** **Passed** — 0 errors
+- **`npm run test` (`vitest run`):** **Passed** — 4 test files, **23/23 unit tests passed**
+  - `tests/unit/metrics.test.ts` (2 tests)
+  - `tests/unit/drafts-and-prospects.test.ts` (3 tests)
+  - `tests/unit/provider-and-validation.test.ts` (11 tests, including mocked Gemini retry, timeout, and 429/503/auth/unknown error sanitization)
+  - `tests/unit/schemas.test.ts` (7 tests, including anti-fabrication prompt checks and sliding-window rate limiter)
+- **`npm run build` (`next build`):** **Passed** — all 28 routes compiled cleanly; Middleware `34 kB`.
 
-## Remaining Limitations
+## Unresolved Limitations & Not-Run Checks
 
-- **No-login public demo mode:** Visitors without authentication share the single demo workspace row in Supabase (with per-browser active-profile cookies). Enabling Supabase Auth with migrations `0001` & `0002` is recommended before storing real or confidential customer data.
-- **In-memory rate limiting:** Effective per serverless instance on Vercel; for distributed high-traffic enforcement, consider Upstash Redis or Vercel KV.
-- **Browser E2E tests:** Automated Playwright E2E tests were not run in this environment; all core flows were verified via manual deployed testing and deterministic unit tests.
+- **Automated Browser E2E & Viewport Screenshots (1440px / 768px / 390px):** Playwright E2E tests and automated browser console/performance traces were **not** executed in this environment (no Playwright package installed). Responsive Tailwind classes (`lg:`, `sm:`, `md:`, mobile drawer) are verified in source and built cleanly, and manual desktop/mobile checks should be performed after Vercel redeploys.
+- **No-login Public Demo Mode:** Visitors share the single public demo workspace row in Supabase (with per-browser active-profile cookies). Enabling Supabase Auth (existing migrations `0001` & `0002`) is required before storing real or confidential customer data.
+- **In-memory Rate Limiter:** Scoped per Vercel serverless instance; distributed multi-region rate limiting requires an external store (e.g., Upstash Redis).

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { callGeminiJson } from './gemini';
+import { AiProviderError } from './errors';
 
 export type ConfiguredProvider = 'gemini';
 
@@ -70,7 +71,9 @@ export async function generateStructured<T extends z.ZodTypeAny>(
     }
   }
 
-  throw new Error(
-    `AI output validation failed after retry (${provider}): ${lastError?.message ?? 'Unknown error'}`
+  console.error('[AI] Output validation failed after retry:', lastError?.message);
+  throw new AiProviderError(
+    'AI returned an unexpected format. Please try again.',
+    502
   );
 }
